@@ -1,6 +1,7 @@
 local dhcp = require("parker.dhcp")
 local json = require("jsonc")
 local util = require("util")
+local q = util.shell_quote
 local uci = require("uci")
 
 local RT_PROTO = "23"
@@ -134,7 +135,7 @@ local function set_wg_route(iface, conc, mtu4)
 		util.write_file(ROUTE4_FILE, route4)
 	end
 	return res
-		+ os.execute("ip -6 r replace default via " .. conc["address6"] .. " dev " .. iface .. " proto " .. RT_PROTO)
+		+ os.execute("ip -6 r replace default via " .. q(conc["address6"]) .. " dev " .. q(iface) .. " proto " .. RT_PROTO)
 end
 
 local function find_concentrator(conf, iface)
