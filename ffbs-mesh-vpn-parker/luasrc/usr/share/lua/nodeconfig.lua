@@ -1,6 +1,7 @@
 local json = require("jsonc")
 local posix = require("posix")
 local util = require("util")
+local validate = require("parker.validate")
 local uci = require('simple-uci').cursor()
 
 local config_file = arg[1]
@@ -461,10 +462,20 @@ end
 
 util.log("Starting up")
 
-local conf = json.parse(util.read_file(config_file))
+local conf = json.parse(util.read_file(config_file) or "")
+if type(conf) ~= "table" then
+	util.log("config is not a JSON object")
+	os.exit(1)
+end
 
 if conf.nonce ~= nonce then
 	util.log("nonce does not match")
+	os.exit(1)
+end
+
+local id_ok, id_err = validate.node_id(conf, util.read_file("/etc/parker/wg-pubkey"))
+if not id_ok then
+	util.log("answer rejected: " .. id_err)
 	os.exit(1)
 end
 
@@ -490,4 +501,4 @@ else
 end
 
 util.log("done")
-print(conf.retry)
+print(validate.retry(conf.retry))
